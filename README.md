@@ -61,7 +61,6 @@ demo properties, vendors and tickets the first time the app runs. Delete the fil
 | `SECRET_KEY` | Yes | Signs Flask session cookies (CSRF tokens, flash messages). Generate with `python -c "import secrets; print(secrets.token_hex(32))"` |
 | `OPENAI_API_KEY` | Recommended | Class AI key. If it's missing, the app falls back to rules-based triage. |
 | `OPENAI_MODEL` | No | Defaults to `gpt-5.4-nano` |
-| `OPENAI_BASE_URL` | No | Only if the class key uses a custom endpoint |
 | `WEATHER_API_URL` | No | Defaults to `https://api.open-meteo.com/v1/forecast` (no key needed) |
 | `FREEZE_THRESHOLD_F` | No | Freeze alert temperature, default `32` |
 | `DATABASE_PATH` | No | SQLite file path, default `fixqueue.db` |

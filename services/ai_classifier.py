@@ -41,7 +41,8 @@ def classify_with_ai(description: str, api_key: str | None, model: str,
         return rules_classify(description)
 
     try:
-        client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout, max_retries=1)
+        client = OpenAI(api_key=api_key, base_url=base_url or "https://api.openai.com/v1",
+                        timeout=timeout, max_retries=1)
         response = client.chat.completions.create(
             model=model,
             messages=[

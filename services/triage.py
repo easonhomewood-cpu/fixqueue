@@ -40,6 +40,7 @@ SAFETY_PATTERNS = {
     r"\bcarbon monoxide|\bco (alarm|detector)": ("hvac", "Carbon monoxide alarm"),
     r"\bsparks?\b|\bsparking\b|\bsmoke\b|\bburning smell|\bfire\b": ("electrical", "Sparks, smoke or burning"),
     r"\bflood(ing|ed)?\b|\bburst\b|\bwater (pouring|gushing|everywhere)": ("plumbing", "Active flooding / burst pipe"),
+    r"(leak\w*|drip\w*|water)\b.{0,40}\bceiling|\bceiling\b.{0,40}(leak\w*|drip\w*|water)": ("plumbing", "Water coming through ceiling"),
     r"\bsewage\b|\bsewer back": ("plumbing", "Sewage backup"),
     r"\bno heat\b|\bheat (is )?(out|not working)|\bheater (is )?(broken|out)": ("hvac", "No heat"),
     r"\bcan'?t lock|\bwon'?t lock|\bbroken (front )?door|\bbreak[- ]?in": ("locks_doors", "Unit cannot be secured"),
@@ -158,7 +159,7 @@ def rules_classify(description: str) -> dict:
 
     urgency = "routine"
     if any(w in text for w in ["not working", "broken", "won't", "doesn't work", "no hot water",
-                               "no ac", "no a/c", "leak"]):
+                               "no ac", "no a/c", "leak", "drip", "water on the floor"]):
         urgency = "urgent"
 
     low, high = DEFAULT_COSTS[trade]
