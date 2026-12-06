@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Freeze Alerts{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Freeze alerts</h1>
+  <p class="muted">Live 7-day forecast for each property from the Open-Meteo weather API.
+    Nights at or below {{ threshold|int }}°F put units with exposed pipes at risk.</p>
+</div>
+
+<div class="alert-grid">
+{% for r in report %}
+  {% set p = r.property %}
+  {% set fc = r.forecast %}
+  <section class="card alert-card {{ 'is-freeze' if fc.ok and fc.freeze_days }}">
+    <div class="alert-head">
+      <div>
+        <h2 class="card-title">{{ p.name }}</h2>
+        <p class="muted small">{{ p.exposed_pipe_units }} of {{ p.total_units }} units have exposed pipes</p>
+      </div>
+      {% if not fc.ok %}
+        <span class="badge badge-muted">No data</span>
+      {% elif fc.freeze_days %}
+        <span class="badge badge-emergency">{{ fc.freeze_days|length }} freeze night{{ 's' if fc.freeze_days|length > 1 }}</span>
+      {% else %}
+        <span class="badge badge-routine">All clear</span>
+      {% endif %}
+    </div>
+
+    {% if fc.ok %}
+      <div class="forecast">
+        {% for d in fc.days %}
+          <div class="day {{ 'day-freeze' if d.freeze }}">
+            <span class="day-label">{{ d.label[:3] }}</span>
+            <span class="day-max">{{ d.max }}°</span>
+            <span class="day-min">{{ d.min }}°</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if r.notice %}
+        <details class="notice">
+          <summary>Tenant notice, ready to send</summary>
+          <textarea readonly rows="5" class="notice-text" id="notice-{{ p.id }}">{{ r.notice }}</textarea>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="notice-{{ p.id }}">Copy notice</button>
+        </details>
+        <form method="post" action="{{ url_for('create_freeze_prep', property_id=p.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-primary btn-block" type="submit">Create freeze-prep work order</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p class="error-inline">{{ fc.error }}</p>
+    {% endif %}
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

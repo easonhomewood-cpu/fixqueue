@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Request Received{% endblock %}
+{% block content %}
+<div class="confirm card">
+  <div class="confirm-check" aria-hidden="true">✓</div>
+  <p class="eyebrow">Request received</p>
+  <h1>Ticket {{ t.id|ticket_no }}</h1>
+  <p class="lead">Thanks, {{ t.tenant_name.split(' ')[0] }}. Here's what happens next.</p>
+
+  <dl class="confirm-grid">
+    <div><dt>Issue</dt><dd>{{ t.summary }}</dd></div>
+    <div><dt>Priority</dt><dd><span class="badge badge-{{ t.urgency }}">{{ t.urgency|title }}</span></dd></div>
+    <div><dt>Assigned to</dt><dd>{{ t.vendor_name or 'Our maintenance team' }}</dd></div>
+    <div><dt>Response by</dt><dd>{{ t.due_at|nice_time }}</dd></div>
+  </dl>
+
+  {% if t.urgency == 'emergency' %}
+    <div class="alert-danger">This is marked as an <strong>emergency</strong>. A technician will contact you shortly.
+      If anyone is in danger, call 911.</div>
+  {% endif %}
+
+  {% if t.tenant_tip %}
+    <div class="tip"><strong>While you wait:</strong> {{ t.tenant_tip }}</div>
+  {% endif %}
+
+  <a class="btn btn-ghost" href="{{ url_for('submit_request') }}">Submit another request</a>
+</div>
+{% endblock %}

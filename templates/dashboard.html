@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head page-head-row">
+  <div>
+    <h1>Maintenance dashboard</h1>
+    <p class="muted">Sorted by urgency, then deadline. Emergencies are always on top.</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('export_csv') }}">Export CSV</a>
+</div>
+
+<section class="stats">
+  <div class="stat card"><span class="stat-label">Open tickets</span><strong>{{ stats.open_count }}</strong></div>
+  <div class="stat card stat-emergency"><span class="stat-label">Open emergencies</span><strong>{{ stats.emergencies }}</strong></div>
+  <div class="stat card stat-overdue"><span class="stat-label">Past deadline</span><strong>{{ stats.overdue }}</strong></div>
+  <div class="stat card"><span class="stat-label">Open cost exposure</span><strong>${{ "{:,}".format(stats.exposure) }}</strong></div>
+</section>
+
+<form class="filters card" method="get" action="{{ url_for('dashboard') }}" data-autosubmit>
+  <label>Status
+    <select name="status">
+      <option value="open" {{ 'selected' if filters.status == 'open' }}>All open</option>
+      <option value="" {{ 'selected' if filters.status == '' }}>Everything</option>
+      {% for s in all_statuses %}<option {{ 'selected' if filters.status == s }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Urgency
+    <select name="urgency">
+      <option value="">Any</option>
+      {% for u in urgencies %}<option value="{{ u }}" {{ 'selected' if filters.urgency == u }}>{{ u|title }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Property
+    <select name="property_id">
+      <option value="">All properties</option>
+      {% for p in properties %}<option value="{{ p.id }}" {{ 'selected' if filters.property_id == p.id }}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <noscript><button class="btn btn-primary" type="submit">Filter</button></noscript>
+</form>
+
+{% if tickets %}
+<div class="ticket-list">
+  {% for t in tickets %}
+    {% set sla = sla_status(t.due_at, t.status) %}
+    <a class="ticket-row card urgency-{{ t.urgency }}" href="{{ url_for('ticket_detail', ticket_id=t.id) }}">
+      <div class="tr-main">
+        <div class="tr-top">
+          <span class="ticket-no">{{ t.id|ticket_no }}</span>
+          <span class="badge badge-{{ t.urgency }}">{{ t.urgency|title }}</span>
+          <span class="chip">{{ t.trade|trade_label }}</span>
+          {% if t.safety_override %}<span class="chip chip-warn" title="Escalated by safety rule">Safety rule</span>{% endif %}
+        </div>
+        <div class="tr-summary">{{ t.summary }}</div>
+        <div class="tr-meta">{{ t.property_name }} · Unit {{ t.unit }} · {{ t.vendor_name or 'Unassigned' }}</div>
+      </div>
+      <div class="tr-side">
+        <span class="status">{{ t.status }}</span>
+        {% if t.status != 'Completed' %}
+          <span class="sla sla-{{ sla }}">{{ hours_label(t.due_at) }}</span>
+        {% else %}
+          <span class="sla sla-done">Done</span>
+        {% endif %}
+        <span class="cost">${{ t.est_cost_low }}–{{ t.est_cost_high }}</span>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+{% else %}
+  <div class="empty card">No tickets match these filters. 🎉</div>
+{% endif %}
+{% endblock %}

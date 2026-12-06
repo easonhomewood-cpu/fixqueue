@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ t.id|ticket_no }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+
+<div class="page-head">
+  <div class="tr-top">
+    <span class="ticket-no">{{ t.id|ticket_no }}</span>
+    <span class="badge badge-{{ t.urgency }}">{{ t.urgency|title }}</span>
+    <span class="chip">{{ t.trade|trade_label }}</span>
+    <span class="chip">Triaged by {{ 'AI' if t.triage_source == 'ai' else 'rules' }}</span>
+    {% if t.safety_override %}<span class="chip chip-warn">Escalated by safety rule</span>{% endif %}
+  </div>
+  <h1>{{ t.summary }}</h1>
+  <p class="muted">{{ t.property_name }} · Unit {{ t.unit }} · {{ t.property_address }}</p>
+</div>
+
+<div class="detail-grid">
+  <section class="card">
+    <h2 class="card-title">Tenant's description</h2>
+    <blockquote class="quote">{{ t.description }}</blockquote>
+
+    <dl class="kv">
+      <div><dt>Tenant</dt><dd>{{ t.tenant_name }}</dd></div>
+      <div><dt>Phone</dt><dd>{{ t.tenant_phone }}</dd></div>
+      <div><dt>Email</dt><dd>{{ t.tenant_email }}</dd></div>
+      <div><dt>Entry permission</dt><dd>{{ 'Yes' if t.permission_to_enter else 'Call first' }}</dd></div>
+      <div><dt>Submitted</dt><dd>{{ t.created_at|nice_time }}</dd></div>
+      <div><dt>Respond by</dt><dd>{{ t.due_at|nice_time }}
+        {% if t.status != 'Completed' %}<span class="sla sla-{{ sla_status(t.due_at, t.status) }}">{{ hours_label(t.due_at) }}</span>{% endif %}</dd></div>
+      <div><dt>Estimate</dt><dd>${{ t.est_cost_low }}–${{ t.est_cost_high }}</dd></div>
+      <div><dt>Actual cost</dt><dd>{{ '$%.2f'|format(t.actual_cost) if t.actual_cost is not none else 'n/a' }}</dd></div>
+    </dl>
+
+    {% if t.tenant_tip %}<div class="tip"><strong>Tip sent to tenant:</strong> {{ t.tenant_tip }}</div>{% endif %}
+  </section>
+
+  <aside class="side-stack">
+    <section class="card">
+      <h2 class="card-title">Assigned vendor</h2>
+      {% if t.vendor_name %}
+        <p class="vendor-name">{{ t.vendor_name }}</p>
+        <p class="muted">{{ t.vendor_phone }}<br>{{ t.vendor_email }}</p>
+      {% else %}
+        <p class="muted">No vendor on file for this trade.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Update ticket</h2>
+      <form method="post" class="form" novalidate data-validate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            {% for s in statuses %}<option {{ 'selected' if t.status == s }}>{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="actual_cost">Actual cost (optional)</label>
+          <input id="actual_cost" name="actual_cost" type="text" inputmode="decimal" placeholder="e.g. 245.00" data-rule="money">
+          <small class="error-msg"></small>
+        </div>
+        <div class="field">
+          <label for="note">Note (optional)</label>
+          <textarea id="note" name="note" rows="3" maxlength="500" data-rule="note"></textarea>
+          <small class="error-msg"></small>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Save update</button>
+      </form>
+    </section>
+  </aside>
+</div>
+
+<section class="card">
+  <h2 class="card-title">Activity log</h2>
+  <ol class="timeline">
+    {% for e in events %}
+      <li><span class="tl-time">{{ e.created_at|nice_time }}</span><span>{{ e.event }}</span></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Maintenance triage for property managers</p>
+    <h1>Every repair request, sorted by what matters <em>right now</em>.</h1>
+    <p class="lead">Tenants describe the problem in plain English. FixQueue reads it, decides how urgent it is,
+      assigns the right vendor and sets a response deadline, so a burst pipe never gets
+      stuck behind a squeaky door.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('submit_request') }}">Submit a request</a>
+      <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Open manager dashboard</a>
+    </div>
+  </div>
+  <div class="hero-card card">
+    <h2 class="card-title">Right now</h2>
+    <div class="mini-stats">
+      <div><strong>{{ stats.open_count }}</strong><span>open tickets</span></div>
+      <div class="is-emergency"><strong>{{ stats.emergencies }}</strong><span>emergencies</span></div>
+      <div class="is-overdue"><strong>{{ stats.overdue }}</strong><span>past deadline</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <article class="feature card">
+    <div class="feature-icon">1</div>
+    <h3>AI triage in seconds</h3>
+    <p>Each request is classified by trade, urgency and estimated cost. Life-safety keywords like gas, sparks or flooding are always escalated, whatever the AI says.</p>
+  </article>
+  <article class="feature card">
+    <div class="feature-icon">2</div>
+    <h3>Auto-dispatch with deadlines</h3>
+    <p>The preferred vendor gets the job unless they're overloaded. Emergencies get a 4-hour deadline, urgent jobs 24 hours, routine jobs 72 hours.</p>
+  </article>
+  <article class="feature card">
+    <div class="feature-icon">3</div>
+    <h3>Freeze alerts before pipes burst</h3>
+    <p>Live 7-day forecasts flag freezing nights at each property and give you a ready-to-send tenant notice.</p>
+  </article>
+</section>
+{% endblock %}

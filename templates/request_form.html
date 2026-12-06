@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Submit a Request{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Submit a maintenance request</h1>
+  <p class="muted">Tell us what's wrong. We'll route it to the right technician and send you a ticket number.</p>
+</div>
+
+<div class="alert-danger hidden" id="safety-banner" role="alert">
+  <strong>Possible emergency.</strong> If you smell gas, see smoke or sparks, or there's a fire, leave the unit
+  and call <strong>911</strong> first. Then submit this form so maintenance is dispatched right away.
+</div>
+
+<form class="card form" method="post" action="{{ url_for('submit_request') }}" novalidate data-validate id="request-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="form-grid">
+    <div class="field {{ 'has-error' if errors.tenant_name }}">
+      <label for="tenant_name">Your name</label>
+      <input id="tenant_name" name="tenant_name" type="text" autocomplete="name"
+             value="{{ form.get('tenant_name', '') }}" data-rule="name">
+      <small class="error-msg">{{ errors.tenant_name }}</small>
+    </div>
+
+    <div class="field {{ 'has-error' if errors.tenant_email }}">
+      <label for="tenant_email">Email</label>
+      <input id="tenant_email" name="tenant_email" type="email" autocomplete="email"
+             value="{{ form.get('tenant_email', '') }}" data-rule="email">
+      <small class="error-msg">{{ errors.tenant_email }}</small>
+    </div>
+
+    <div class="field {{ 'has-error' if errors.tenant_phone }}">
+      <label for="tenant_phone">Phone</label>
+      <input id="tenant_phone" name="tenant_phone" type="tel" autocomplete="tel" placeholder="(205) 555-0123"
+             value="{{ form.get('tenant_phone', '') }}" data-rule="phone">
+      <small class="error-msg">{{ errors.tenant_phone }}</small>
+    </div>
+
+    <div class="field {{ 'has-error' if errors.property_id }}">
+      <label for="property_id">Property</label>
+      <select id="property_id" name="property_id" data-rule="required">
+        <option value="">Choose your property…</option>
+        {% for p in properties %}
+          <option value="{{ p.id }}" {{ 'selected' if form.get('property_id') == p.id|string }}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+      <small class="error-msg">{{ errors.property_id }}</small>
+    </div>
+
+    <div class="field {{ 'has-error' if errors.unit }}">
+      <label for="unit">Unit #</label>
+      <input id="unit" name="unit" type="text" maxlength="10" placeholder="e.g. 3B"
+             value="{{ form.get('unit', '') }}" data-rule="unit">
+      <small class="error-msg">{{ errors.unit }}</small>
+    </div>
+
+    <div class="field">
+      <span class="label">Can maintenance enter if you're not home?</span>
+      <div class="radio-row">
+        <label class="radio"><input type="radio" name="permission_to_enter" value="yes"
+               {{ 'checked' if form.get('permission_to_enter', 'yes') == 'yes' }}> Yes</label>
+        <label class="radio"><input type="radio" name="permission_to_enter" value="no"
+               {{ 'checked' if form.get('permission_to_enter') == 'no' }}> No, call me first</label>
+      </div>
+    </div>
+
+    <div class="field field-full {{ 'has-error' if errors.description }}">
+      <label for="description">What's the problem?</label>
+      <textarea id="description" name="description" rows="6" maxlength="1000" data-rule="description"
+                placeholder="Example: Water is dripping from the ceiling in the hallway bathroom. It started an hour ago and is getting faster.">{{ form.get('description', '') }}</textarea>
+      <div class="field-foot">
+        <small class="error-msg">{{ errors.description }}</small>
+        <small class="counter" data-counter-for="description">0 / 1000</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-loading-text="Analyzing your request…">Submit request</button>
+  </div>
+</form>
+{% endblock %}

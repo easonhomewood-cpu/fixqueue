@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FixQueue{% endblock %} · FixQueue</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M22.7 19.3l-6.1-6.1c.6-1.2.9-2.5.9-3.9C17.5 4.7 13.8 1 9.3 1c-1.1 0-2.2.2-3.2.6l3.6 3.6-3.5 3.5-3.6-3.6C2.2 6.1 2 7.2 2 8.3c0 4.5 3.7 8.2 8.2 8.2 1.4 0 2.7-.3 3.9-.9l6.1 6.1c.4.4 1 .4 1.4 0l1.1-1.1c.4-.4.4-1 0-1.3z"/></svg>
+        </span>
+        <span class="brand-text">Fix<span>Queue</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" data-nav-toggle>
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" data-nav>
+        <a href="{{ url_for('submit_request') }}" class="{{ 'active' if request.endpoint == 'submit_request' }}">Submit Request</a>
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+        <a href="{{ url_for('alerts') }}" class="{{ 'active' if request.endpoint == 'alerts' }}">Freeze Alerts</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}" role="status">
+              <span>{{ message }}</span>
+              <button class="flash-close" aria-label="Dismiss" data-dismiss>&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">FixQueue · Maintenance triage for property managers · Built with Flask</div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
